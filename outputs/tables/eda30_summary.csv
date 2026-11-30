@@ -1,0 +1,10 @@
+item,value
+total images,2152
+classes,3
+Early blight,1000
+Late blight,1000
+Healthy,152
+image size (all),256x256 RGB
+file formats,JPG only
+train / val / test,1721 / 215 / 216
+features per image (verified run),32x32 gray (1024) + RGB hist (24) + colour stats (6) = 1054

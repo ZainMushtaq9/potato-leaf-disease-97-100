@@ -1,0 +1,4 @@
+short,min,max,mean,std
+Early blight,1.0,1.0,1.0,0.0
+Healthy,1.0,1.0,1.0,0.0
+Late blight,1.0,1.0,1.0,0.0

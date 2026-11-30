@@ -1,0 +1,4 @@
+class,mean_intensity,std,min,max
+Early blight,136.88,8.8,122.47,162.48
+Late blight,117.8,10.84,98.61,146.84
+Healthy,127.71,11.98,95.12,154.63

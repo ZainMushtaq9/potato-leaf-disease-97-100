@@ -1,0 +1,4 @@
+class,mean_of_mean,mean_of_std,mean_of_max,mean_of_min
+Early blight,136.88,47.15,253.76,0.4
+Late blight,117.8,37.1,232.7,2.68
+Healthy,127.71,41.49,249.1,2.9

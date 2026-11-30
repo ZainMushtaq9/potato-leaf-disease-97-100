@@ -1,0 +1,4 @@
+class,green_share_mean,green_share_std
+Early blight,0.3718,0.0078
+Late blight,0.3625,0.0115
+Healthy,0.3817,0.0101

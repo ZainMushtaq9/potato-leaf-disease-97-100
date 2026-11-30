@@ -1,0 +1,4 @@
+class,grad_mean,grad_std
+Early blight,101.03,10.28
+Late blight,74.66,14.0
+Healthy,90.03,13.32

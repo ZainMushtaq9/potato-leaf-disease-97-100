@@ -1,0 +1,6 @@
+,orig_height,orig_height,orig_height,orig_width,orig_width,orig_width
+,min,max,mean,min,max,mean
+short,,,,,,
+Early blight,256,256,256.0,256,256,256.0
+Healthy,256,256,256.0,256,256,256.0
+Late blight,256,256,256.0,256,256,256.0

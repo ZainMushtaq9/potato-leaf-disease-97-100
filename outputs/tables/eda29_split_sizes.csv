@@ -1,0 +1,4 @@
+split,n,Early blight,Late blight,Healthy
+train (80%),1721,800,800,121
+validation (10%),215,100,100,15
+test (10%),216,100,100,16
