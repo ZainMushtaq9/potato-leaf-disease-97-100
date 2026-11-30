@@ -1,0 +1,13 @@
+VERIFIED RUN (repo 24, potato leaf disease)
+Source: Kaggle priyark/potato-leaf-disease-97-100-accuracy, Apache 2.0, published 2025-01-12.
+Source claim: 97-100% accuracy (title + conclusion; source file has no stored outputs).
+Source model: 6-layer CNN, 40 epochs, batch 32, 256x256, GPU P100, split 80/10/10, seed 10.
+This run: NO GPU/CNN training locally (no TensorFlow/torch in this environment).
+Features: 32x32 grayscale (1024) + RGB histogram 8 bins x 3 (24) + colour mean/std (6) = 1054 dims, all 2152 images.
+Split: stratified 80/10/10, seed 42 -> train 1721 / val 215 / test 216.
+Models: StandardScaler + PCA(0.95) + LogReg / SVM-RBF(C=10, balanced) / MLP(100, 300 iter).
+Best by validation: SVM-RBF.
+  model  pca_components  fit_seconds  train_accuracy  train_precision_macro  train_recall_macro  train_f1_macro  val_accuracy  val_precision_macro  val_recall_macro  val_f1_macro  test_accuracy  test_precision_macro  test_recall_macro  test_f1_macro
+ LogReg             233        159.8          0.9983                 0.9988              0.9987          0.9987        0.8465               0.7580            0.7011        0.7201         0.8657                0.8806             0.8158         0.8427
+SVM-RBF             233         92.6          1.0000                 1.0000              1.0000          1.0000        0.8791               0.8646            0.7244        0.7584         0.9074                0.9352             0.8283         0.8672
+    MLP             233        245.4          1.0000                 1.0000              1.0000          1.0000        0.8605               0.7827            0.7300        0.7494         0.8750                0.8750             0.7525         0.7892
