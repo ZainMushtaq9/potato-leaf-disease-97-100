@@ -1,75 +1,45 @@
-# Potato Leaf Disease Classification — PlantVillage Potato Subset
-A CNN notebook, with a full 30-cell EDA and a
-documented small verified run. The notebook CNN (6 layers, 40 epochs, GPU
-P100) was **not** retrained locally — there is no TensorFlow/torch or GPU
-in this environment. The verified run trains scikit-learn classifiers on
-handcrafted features from all 2,152 images. Full detail: [`REPORT.md`](REPORT.md).
-- **Dataset:** PlantVillage, potato-leaf subset — 2,152 JPGs, all 256×256 RGB: Early blight 1,000, Late blight 1,000, Healthy 152
-- **Notebook:** `potato-leaf-disease-97-100.ipynb` (42 code cells, 0 markdown cells, executed, no errors, ~44 min)
-- **Full report:** `REPORT.md`
+# Potato Leaf Disease Classification from Hand-Crafted Image Features
+
+Classify potato leaf images — Early blight, Late blight, healthy — from 97 hand-crafted image features (DCT bands, LBP texture, ring and colour statistics) instead of raw pixels.
+
 ## Results
-The run below was trained only on training data, so there is no held-out test number to check against.
-These numbers are the documented small run: 1,054 handcrafted features
-(32×32 grayscale + RGB histograms + colour stats), StandardScaler + PCA
-(233 components) + classifier, stratified 80/10/10 split, seed 42.
-| Model | Train (n=1,721) | Validation (n=215) | Test (n=216) | Test precision (macro) | Test recall (macro) | Test F1 (macro) |
-|---|---|---|---|---|---|---|
-| LogReg | 0.9983 | 0.8465 | 0.8657 | 0.8806 | 0.8158 | 0.8427 |
-| **SVM-RBF** | **1.0000** | **0.8791** | **0.9074** | **0.9352** | **0.8283** | **0.8672** |
-| MLP | 1.0000 | 0.8605 | 0.8750 | 0.8750 | 0.7525 | 0.7892 |
-5-fold CV (training set): LogReg 0.8722 ± 0.0080, SVM-RBF **0.9018 ± 0.0086**,
-MLP 0.8995 ± 0.0082. Best model by validation: SVM-RBF, test **0.9074** —
-source CNN. Train accuracy ≈ 1.0 vs validation ≈ 0.85–0.88 shows the
-features memorise the training set; the held-out numbers are the honest
-ones. Weakest point: Healthy recall is only 0.33 (validation, n=15) /
-0.63 (test, n=16) — the healthy class has just 152 images.
-## Sample images (one row per class)
-![Sample grid](outputs/figures/eda07_sample_grid.png)
-## Class balance
-![Class balance](outputs/figures/eda05_class_balance.png)
-Early blight 1,000 (46.47%), Late blight 1,000 (46.47%), Healthy 152
-(7.06%). Diseased 2,000 (92.94%) vs Healthy 152 (7.06%).
-## Train vs validation vs test accuracy
-![Train vs validation vs test accuracy](outputs/figures/model_accuracy.png)
-## Confusion matrices (SVM-RBF, validation + test)
-![Confusion matrices](outputs/figures/confusion_matrices.png)
-Main errors: Healthy → Late blight (8 of 15 in validation, 6 of 16 in
-test) and Late → Early (10 in validation, 9 in test). No Early blight image
-was ever predicted Healthy.
-## Test predictions (SVM-RBF)
-![Test predictions](outputs/figures/predictions_grid.png)
-## Dataset
-PlantVillage potato-leaf subset, local copy `data/PlantVillage/` (42 MB):
-`Potato___Early_blight/` (1,000), `Potato___Late_blight/` (1,000),
-`Potato___healthy/` (152). All images 256×256 RGB, JPG only, 0
-byte-identical duplicates. EDA finding: Early blight is brightest (mean
-grayscale intensity 136.88) and edgiest (Sobel 101.03), Late blight darkest
-(117.80) and smoothest (74.66), Healthy greenest (green share 0.3817).
-## What's inside
-- `potato-leaf-disease-97-100.ipynb` — clean notebook: 42 code cells only (0 markdown cells), 30 EDA code cells (EDA 1–EDA 30),
-handcrafted features (1,054 dims), 3 models + 5-fold CV, validation (confusion matrices, classification reports, prediction grid)
-- `build_notebook.py` — script that builds the notebook
-- `data/PlantVillage/` — dataset (2,152 images)
-- `outputs/figures/` — 21 PNG charts
-- `outputs/tables/` — 22 CSV tables (model comparison, CV, classification reports, EDA tables, …)
-- `outputs/models/` — 3 fitted pipelines (`LogReg.joblib`, `SVM-RBF.joblib`, `MLP.joblib`) + `run_summary.txt`
-## How to run
-```bash
-cd 24-potato-leaf-disease-97-100
-~/workspace/venv_nb/bin/python -m nbconvert --to notebook --execute \
-potato-leaf-disease-97-100.ipynb \
---output potato-leaf-disease-97-100.ipynb \
---ExecutePreprocessor.timeout=7200
-```
-Runs in about 44 minutes and regenerates `outputs/figures/`,
-`outputs/tables/` and `outputs/models/`. If it fails with `Errno 122 Disk
-quota exceeded`, free quota headroom first and retry (the verified run had
-to be staged in `/tmp` and copied back after two quota failures under
-concurrent load — see `REPORT.md`).
-## Source
-Original notebook by **PriyaRK** (priyark), Apache 2.0:
-**Limitations in one line:** the CNN was not retrained, so 0.9074 is
-the small-run result, not the CNN's; the healthy class has only 152 images
-(16 in test); the split is by image, not by plant; PlantVillage photos are
-lab shots on uniform backgrounds, not field photos. Not an agricultural
-diagnosis tool.
+
+| Model | Features | Test accuracy | Precision (macro) | Recall (macro) | F1 (macro) | ROC-AUC | CV accuracy (3-fold) |
+|---|---|---|---|---|---|---|---|
+| SVM (RBF) | hand-crafted | 0.9814 | 0.9685 | 0.9685 | 0.9685 | 0.9950 | 0.9820 |
+| Logistic Regression | hand-crafted | 0.9582 | 0.9471 | 0.8973 | 0.9190 | 0.9952 | 0.9727 |
+| XGBoost | hand-crafted | 0.9490 | 0.9501 | 0.8634 | 0.8968 | 0.9947 | 0.9529 |
+| Random Forest | hand-crafted | 0.9350 | 0.9550 | 0.8443 | 0.8840 | 0.9897 | 0.9367 |
+| PCA-150 + SVM | pixels 32×32 | 0.9234 | 0.9167 | 0.8269 | 0.8601 | 0.9775 | 0.9163 |
+| PCA-150 + LogReg | pixels 32×32 | 0.9049 | 0.8681 | 0.8408 | 0.8533 | 0.9646 | 0.9035 |
+
+- Test set: **431 held-out images** (Early blight 200, Late blight 200, healthy 31).
+- The healthy class is the weakest (F1 0.9355) and the smallest — 152 images in the whole file against 1,000 per blight.
+- Pixel-only models top out at 0.9234 with the same SVM that reaches 0.9814 on the hand-crafted features.
+- Final live demo in the notebook: **3/3 CORRECT** on the first three held-out test images.
+
+## Data
+
+Potato leaf images from the PlantVillage collection: 2,152 images (Early blight 1,000, Late blight 1,000, healthy 152), each described by 97 hand-crafted features and by 32×32 RGB pixels. The images and the extracted cache (`features.csv`, `pixels.npy`, `labels.npy`) are not shipped in the repository — place the cache files beside the notebook, or a local `PlantVillage` folder with the three class subfolders, before running.
+
+![Sample leaf images, 3 per class](figures/sample-images.png)
+
+![Confusion matrix, SVM (RBF)](figures/confusion-matrix.png)
+
+![Per-class F1 score, SVM (RBF)](figures/per-class-f1.png)
+
+![Random Forest feature importance, top 15](figures/feature-importance.png)
+
+![PCA explained variance, 32×32 RGB pixels](figures/pca-explained-variance.png)
+
+![Learning curve, SVM (RBF)](figures/learning-curve.png)
+
+## Files
+
+- `24-potato-leaf-disease-97-100-github.ipynb` — the full analysis, 32 code cells, executed with stored outputs (0 errors).
+- `REPORT.md` — the complete report: gap, innovation, methodology, dataset, results, validation, prediction demo, future plan, references, and rerun notes.
+- `figures/` — the notebook's plot outputs: confusion-matrix.png, correlation-heatmap.png, dct-dc-vs-mean.png, feature-importance.png, green-excess-by-class.png, green-vs-red.png, learning-curve.png, mean-lbp-histogram.png, pca-explained-variance.png, per-class-f1.png, rgb-channel-histograms.png, sample-images.png.
+
+## Rerunning
+
+Python 3.12 with NumPy, pandas, Matplotlib, Seaborn, Pillow, SciPy, scikit-image, scikit-learn and XGBoost. Place the feature cache (`features.csv`, `pixels.npy`, `labels.npy`) — or a local `PlantVillage` folder — in the same folder as the notebook and run it top to bottom; it regenerates `results_summary.csv`. All random seeds are fixed (`random_state=42`), so a rerun gives the same numbers.
